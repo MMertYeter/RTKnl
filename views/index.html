@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Rümeysa'nın Uygulaması</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <!-- ============ YÜKLENİYOR ============ -->
+  <div class="loading-wrap" id="loading-screen">
+    <div class="spinner"></div>
+    Yükleniyor...
+  </div>
+
+  <!-- ============ ONBOARDING (ilk kurulum) ============ -->
+  <div class="onboarding-page hidden" id="onboarding-screen">
+    <div class="onboarding-card">
+      <div class="onboarding-card__eyebrow">Hoş geldin</div>
+      <h1>Önce seni biraz tanıyalım.</h1>
+      <p>Bu birkaç bilgiyle döngünü senin için hesaplayacağım. Merak etme, ayarlardan istediğin zaman güncelleyebilirsin.</p>
+
+      <form id="onboarding-form">
+        <div class="field">
+          <label><span class="stepper-number">1</span>Kaç günde bir regl oluyorsun?</label>
+          <input type="number" id="ob-cycle-length" min="15" max="60" value="28" required />
+          <div class="field-hint">Son adetinin ilk gününden bir sonrakinin ilk gününe kadar geçen gün sayısı. Emin değilsen 28 iyi bir başlangıç.</div>
+        </div>
+
+        <div class="field">
+          <label><span class="stepper-number">2</span>Kanaman kaç gün sürüyor?</label>
+          <input type="number" id="ob-bleeding-length" min="1" max="14" value="6" required />
+        </div>
+
+        <div class="field">
+          <label><span class="stepper-number">3</span>En son ne zaman başladı?</label>
+          <input type="date" id="ob-first-date" required />
+          <div class="field-hint">Bilmiyorsan bugünü seçebilirsin.</div>
+        </div>
+
+        <div class="field-error hidden" id="onboarding-error"></div>
+
+        <button type="submit" class="btn-primary">Başlayalım</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ ANA UYGULAMA ============ -->
+  <div class="app-shell hidden" id="app-shell">
+
+    <div class="topbar">
+      <div class="topbar__greeting serif" id="greeting">Merhaba, <span id="greeting-name">Rümeysa</span></div>
+      <button class="icon-btn" id="settings-btn" aria-label="Ayarlar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <main class="container">
+
+      <!-- Ana halka -->
+      <section class="ring-section">
+        <div class="ring-wrap" id="ring-wrap">
+          <svg viewBox="0 0 280 280" id="ring-svg"></svg>
+          <div class="ring-center">
+            <div class="ring-center__day" id="ring-day">1</div>
+            <div class="ring-center__day-label">GÜN</div>
+            <div class="ring-center__phase" id="ring-phase-badge">Kanama</div>
+          </div>
+          <div class="ring-tooltip" id="ring-tooltip"></div>
+        </div>
+
+        <div class="ring-legend" id="ring-legend"></div>
+
+        <p class="forecast" id="forecast-text"></p>
+      </section>
+
+      <!-- Ana CTA -->
+      <div class="cta-wrap">
+        <button class="cta-btn" id="period-start-btn">Bugün Başladı</button>
+      </div>
+      <p class="cta-hint" id="cta-hint"></p>
+
+      <div class="scroll-hint">
+        <span>Takvimi gör</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+
+      <!-- Takvim bölümü -->
+      <section class="section" id="calendar-section">
+        <div class="section__header">
+          <h2 class="section__title serif">Takvim</h2>
+        </div>
+
+        <div class="summary-cards" id="summary-cards"></div>
+
+        <div class="calendar">
+          <div class="calendar__nav">
+            <button class="icon-btn" id="cal-prev" aria-label="Önceki ay">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <div class="calendar__month serif" id="cal-month-label"></div>
+            <button class="icon-btn" id="cal-next" aria-label="Sonraki ay">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+          <div class="calendar__grid" id="calendar-grid"></div>
+          <div class="calendar__legend" id="calendar-legend"></div>
+        </div>
+      </section>
+
+      <footer class="app-footer">Rümeysa için, sevgiyle yapıldı 🤍</footer>
+    </main>
+  </div>
+
+  <!-- ============ AYARLAR SHEET ============ -->
+  <div class="overlay" id="settings-overlay">
+    <div class="sheet">
+      <div class="sheet__handle"></div>
+      <div class="sheet__title serif">Ayarlar</div>
+      <div class="sheet__subtitle">Bilgilerini ve geçmişini buradan yönetebilirsin.</div>
+
+      <div class="settings-section-label">Döngü bilgileri</div>
+      <div class="settings-list">
+        <div class="settings-row" id="open-cycle-settings">
+          <div>
+            <div class="settings-row__label">Döngü uzunluğu ve kanama süresi</div>
+            <div class="settings-row__sub" id="cycle-settings-sub"></div>
+          </div>
+          <svg class="settings-row__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+        <div class="settings-row" id="open-backfill">
+          <div>
+            <div class="settings-row__label">Geçmişe dönük giriş ekle</div>
+            <div class="settings-row__sub">Unuttuğun bir başlangıç tarihini kaydet</div>
+          </div>
+          <svg class="settings-row__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+      </div>
+
+      <div class="settings-section-label">Geçmiş</div>
+      <div class="settings-list">
+        <div class="settings-row" id="open-activity-log">
+          <div>
+            <div class="settings-row__label">Geçmiş işlemler</div>
+            <div class="settings-row__sub">Kayıtlarında neler olduğunu gör</div>
+          </div>
+          <svg class="settings-row__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+      </div>
+
+      <div class="settings-section-label">Gelişmiş</div>
+      <div class="settings-list">
+        <div class="settings-row" id="open-system-log">
+          <div>
+            <div class="settings-row__label">Sistem günlüğü</div>
+            <div class="settings-row__sub">Teknik kayıtlar</div>
+          </div>
+          <svg class="settings-row__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+      </div>
+
+      <button class="btn-secondary" id="logout-btn" style="margin-top: 24px;">Çıkış yap</button>
+    </div>
+  </div>
+
+  <!-- ============ DÖNGÜ AYARLARI SHEET ============ -->
+  <div class="overlay" id="cycle-settings-overlay">
+    <div class="sheet">
+      <div class="sheet__handle"></div>
+      <div class="sheet__title serif">Döngü bilgileri</div>
+      <div class="sheet__subtitle">Bu bilgiler döngü hesaplamalarının temelini oluşturuyor.</div>
+
+      <form id="cycle-settings-form">
+        <div class="field">
+          <label>Kaç günde bir regl oluyorsun?</label>
+          <input type="number" id="cs-cycle-length" min="15" max="60" required />
+        </div>
+        <div class="field">
+          <label>Kanaman kaç gün sürüyor?</label>
+          <input type="number" id="cs-bleeding-length" min="1" max="14" required />
+        </div>
+        <div class="field-error hidden" id="cycle-settings-error"></div>
+        <button type="submit" class="btn-primary">Kaydet</button>
+        <button type="button" class="btn-secondary" data-close-sheet="cycle-settings-overlay">Vazgeç</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ GEÇMİŞE DÖNÜK GİRİŞ SHEET ============ -->
+  <div class="overlay" id="backfill-overlay">
+    <div class="sheet">
+      <div class="sheet__handle"></div>
+      <div class="sheet__title serif">Geçmişe dönük giriş</div>
+      <div class="sheet__subtitle">Kaydetmeyi unuttuğun bir başlangıç tarihi mi vardı?</div>
+
+      <form id="backfill-form">
+        <div class="field">
+          <label>Regl bu tarihte başlamıştı</label>
+          <input type="date" id="backfill-date" required />
+        </div>
+        <div class="banner is-warning hidden" id="backfill-warning"></div>
+        <div class="field-error hidden" id="backfill-error"></div>
+        <button type="submit" class="btn-primary">Kaydet</button>
+        <button type="button" class="btn-secondary" data-close-sheet="backfill-overlay">Vazgeç</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ GÜN DETAY SHEET ============ -->
+  <div class="overlay" id="day-detail-overlay">
+    <div class="sheet">
+      <div class="sheet__handle"></div>
+      <div class="sheet__title serif" id="day-detail-title">12 Mart</div>
+      <div class="sheet__subtitle" id="day-detail-subtitle"></div>
+
+      <div class="field">
+        <label>Not</label>
+        <textarea id="day-detail-note" placeholder="Bugünle ilgili not bırak..."></textarea>
+      </div>
+
+      <button class="btn-primary" id="day-detail-save-note">Notu kaydet</button>
+      <button class="btn-secondary" id="day-detail-mark-period">Regl bu gün başladı olarak işaretle</button>
+      <button class="btn-secondary" data-close-sheet="day-detail-overlay">Kapat</button>
+    </div>
+  </div>
+
+  <!-- ============ GEÇMİŞ İŞLEMLER SHEET ============ -->
+  <div class="overlay" id="activity-log-overlay">
+    <div class="sheet">
+      <div class="sheet__handle"></div>
+      <div class="sheet__title serif">Geçmiş işlemler</div>
+      <div class="sheet__subtitle">Uygulamada yaptığın işlemlerin kronolojik listesi.</div>
+      <div class="log-list" id="activity-log-list"></div>
+      <button class="btn-secondary" data-close-sheet="activity-log-overlay">Kapat</button>
+    </div>
+  </div>
+
+  <!-- ============ SİSTEM GÜNLÜĞÜ SHEET ============ -->
+  <div class="overlay" id="system-log-overlay">
+    <div class="sheet">
+      <div class="sheet__handle"></div>
+      <div class="sheet__title serif">Sistem günlüğü</div>
+      <div class="sheet__subtitle">Teknik hata ve olay kayıtları. Bir sorun yaşarsan burası işe yarayabilir.</div>
+      <div class="log-list" id="system-log-list"></div>
+      <button class="btn-secondary" data-close-sheet="system-log-overlay">Kapat</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

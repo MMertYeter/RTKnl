@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Giriş — Rümeysa'nın Uygulaması</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-card">
+      <div class="login-card__mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="8"></circle>
+          <circle cx="12" cy="12" r="3.2"></circle>
+        </svg>
+      </div>
+      <h1>Merhaba.</h1>
+      <p>Devam etmek için şifreni gir.</p>
+
+      <form class="login-form" id="login-form">
+        <div class="field">
+          <label for="password">Şifre</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" autofocus required />
+          <div class="field-error hidden" id="login-error"></div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="remember-me" checked />
+          Beni 30 gün hatırla
+        </label>
+
+        <button type="submit" class="btn-primary" id="login-submit">Giriş yap</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('login-form');
+    const errorEl = document.getElementById('login-error');
+    const submitBtn = document.getElementById('login-submit');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorEl.classList.add('hidden');
+      submitBtn.textContent = 'Giriş yapılıyor...';
+
+      const password = document.getElementById('password').value;
+      const rememberMe = document.getElementById('remember-me').checked;
+
+      try {
+        const res = await fetch('/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password, rememberMe }),
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          window.location.href = '/';
+        } else {
+          errorEl.textContent = data.error || 'Şifre hatalı, tekrar dener misin?';
+          errorEl.classList.remove('hidden');
+          submitBtn.textContent = 'Giriş yap';
+        }
+      } catch (err) {
+        errorEl.textContent = 'Bağlantı sorunu oldu, tekrar dener misin?';
+        errorEl.classList.remove('hidden');
+        submitBtn.textContent = 'Giriş yap';
+      }
+    });
+  </script>
+</body>
+</html>
